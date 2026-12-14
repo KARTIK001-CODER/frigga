@@ -1,0 +1,2 @@
+MONGODB_URI not configured; database status will report disconnected.
+Server running on port 5000
