@@ -9,9 +9,23 @@ import { notFound, errorHandler } from './middleware/errorHandler.js';
 import { getEnv } from './config/env.js';
 
 const { clientUrl, nodeEnv } = getEnv();
+const allowedOrigins = clientUrl
+  .split(',')
+  .map((origin) => origin.trim())
+  .filter(Boolean);
+
 const app = express();
 
-app.use(cors({ origin: clientUrl }));
+app.use(
+  cors({
+    origin(origin, callback) {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error('Not allowed by CORS'));
+    },
+  })
+);
 app.use(express.json());
 
 app.use('/api', healthRoutes);
