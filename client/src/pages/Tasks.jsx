@@ -447,6 +447,19 @@ export default function Tasks() {
 
       <TaskDetailsModal
         task={selectedTask}
+        projectOwnerId={
+          selectedTask
+            ? String(
+                projects.find(
+                  (p) => String(p._id) === String(selectedTask.project?._id || selectedTask.project)
+                )?.owner?._id ||
+                  projects.find(
+                    (p) => String(p._id) === String(selectedTask.project?._id || selectedTask.project)
+                  )?.owner ||
+                  ''
+              )
+            : ''
+        }
         isOpen={Boolean(selectedTask)}
         onClose={() => setSelectedTask(null)}
         onEdit={(task) => {

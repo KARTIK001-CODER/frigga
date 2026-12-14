@@ -22,6 +22,7 @@ export default function Dashboard() {
   const [projects, setProjects] = useState([]);
   const [totalProjects, setTotalProjects] = useState(0);
   const [tasks, setTasks] = useState([]);
+  const [totalTasks, setTotalTasks] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
@@ -36,6 +37,7 @@ export default function Dashboard() {
       setProjects(projData.projects || []);
       setTotalProjects(projData.pagination?.total ?? (projData.projects?.length || 0));
       setTasks(taskData.tasks || []);
+      setTotalTasks(taskData.pagination?.total ?? (taskData.tasks?.length || 0));
     } catch (err) {
       setError(getApiErrorMessage(err, 'Failed to load dashboard data.'));
     } finally {
@@ -53,12 +55,12 @@ export default function Dashboard() {
     const overdue = tasks.filter((t) => isOverdue(t.dueDate, t.status)).length;
     return {
       totalProjects,
-      totalTasks: tasks.length,
+      totalTasks,
       completed,
       inProgress,
       overdue,
     };
-  }, [totalProjects, tasks]);
+  }, [totalProjects, totalTasks, tasks]);
 
   const projectProgressMap = useMemo(() => {
     const map = new Map();
@@ -233,6 +235,27 @@ export default function Dashboard() {
                       <Badge tone={task.priority}>{PRIORITY_LABELS[task.priority] || task.priority}</Badge>
                       <Badge tone={task.status}>{STATUS_LABELS[task.status] || task.status}</Badge>
                     </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+
+          <div className='rounded-lg border border-[#E4E4E7] bg-white p-5'>
+            <h2 className='mb-4 text-base font-semibold text-[#18181B]'>Recently Updated Tasks</h2>
+            {tasks.length === 0 ? (
+              <p className='text-sm text-[#71717A]'>No tasks yet.</p>
+            ) : (
+              <div className='divide-y divide-[#E4E4E7]'>
+                {tasks.slice(0, 5).map((task) => (
+                  <div key={task._id} className='flex items-center justify-between gap-3 py-2.5'>
+                    <div className='min-w-0'>
+                      <p className='truncate text-sm font-medium text-[#18181B]'>{task.title}</p>
+                      <p className='truncate text-xs text-[#71717A]'>
+                        {task.project?.name || 'Project'} · Updated {formatDate(task.updatedAt)}
+                      </p>
+                    </div>
+                    <Badge tone={task.status}>{STATUS_LABELS[task.status] || task.status}</Badge>
                   </div>
                 ))}
               </div>

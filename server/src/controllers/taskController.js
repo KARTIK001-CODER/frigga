@@ -107,7 +107,12 @@ export async function getTasks(req, res, next) {
 
     if (status) filter.status = status;
     if (priority) filter.priority = priority;
-    if (assignee) filter.assignee = assignee;
+    if (assignee) {
+      if (!mongoose.isValidObjectId(assignee)) {
+        return next(createHttpError('Invalid assignee ID', 400));
+      }
+      filter.assignee = assignee;
+    }
     if (typeof search === 'string' && search.trim()) {
       const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
       filter.title = { $regex: escaped, $options: 'i' };

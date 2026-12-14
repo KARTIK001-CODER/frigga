@@ -6,7 +6,11 @@ export function notFound(req, res, next) {
 
 export function errorHandler(err, req, res, _next) {
   const statusCode = err.statusCode || err.status || 500;
-  const message = err.message || 'Internal Server Error';
+  const isProd = process.env.NODE_ENV === 'production';
+  const message =
+    statusCode >= 500 && isProd
+      ? 'Internal Server Error'
+      : err.message || 'Internal Server Error';
 
   if (statusCode >= 500 && process.env.NODE_ENV !== 'test') {
     console.error(err);

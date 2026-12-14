@@ -18,6 +18,7 @@ import { formatDate, PRIORITY_LABELS, STATUS_LABELS } from '../../utils/format.j
 
 export default function TaskDetailsModal({
   task,
+  projectOwnerId = '',
   isOpen,
   onClose,
   onEdit,
@@ -173,7 +174,10 @@ export default function TaskDetailsModal({
               <div className='mb-4 max-h-60 space-y-3 overflow-y-auto pr-1'>
                 {comments.map((comment) => {
                   const authorId = String(comment.author?._id || comment.author || '');
-                  const canDelete = user && authorId === String(user._id);
+                  const currentUserId = user ? String(user._id) : '';
+                  const canDelete =
+                    Boolean(currentUserId) &&
+                    (authorId === currentUserId || String(projectOwnerId) === currentUserId);
 
                   return (
                     <div
