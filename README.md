@@ -1,60 +1,34 @@
 # SprintDesk
 
-SprintDesk is a project and task management SaaS application for small development teams. Users can register and log in, create and manage projects, add team members, create/assign/manage tasks, track task status and priority, comment on tasks, and monitor project progress.
+SprintDesk is a MERN-based project and task management SaaS application for small development teams. Users can register and log in, create and manage projects, add team members, create/assign/manage tasks, track task status and priority, comment on tasks, and monitor project progress.
 
-This repository currently contains **Phase 1: Foundation** — project scaffolding, routing/layout placeholders, and a backend health check. Authentication and CRUD features are not implemented yet.
+This repository currently includes **Phase 1–4**: Foundation, JWT Authentication, Projects/Tasks/Comments Backend APIs, and the full React Frontend integrated with the backend.
 
 ## Technologies
 
 ### Frontend (`client/`)
 - React 19 + Vite 8
-- Tailwind CSS 4 via the `@tailwindcss/vite` plugin
+- Tailwind CSS 4 (`@tailwindcss/vite`)
 - React Router DOM 7
-- Axios
+- Axios (with JWT request interceptor & 401 handling)
 - Lucide React
 
 ### Backend (`server/`)
 - Node.js (ES modules)
 - Express 5
 - MongoDB Atlas via Mongoose 9
-- dotenv, cors
-- nodemon (development)
+- `bcryptjs`, `jsonwebtoken`, `dotenv`, `cors`
+- `nodemon` (development)
 
-## Folder Structure
+## Available Pages & Workflows
 
-```
-sprintdesk/
-├── client/
-│   └── src/
-│       ├── assets/
-│       ├── components/      # Button, FormInput, LoadingState, EmptyState, ErrorState
-│       ├── layouts/         # Sidebar, Header, MainContent, AppLayout
-│       ├── pages/           # Login, Register, Dashboard, Projects, Tasks, Settings, NotFound
-│       ├── services/        # api.js (Axios instance + health check)
-│       ├── hooks/
-│       ├── context/
-│       ├── utils/           # cn.js
-│       ├── App.jsx
-│       └── main.jsx
-├── server/
-│   ├── tests/               # health.test.js (node --test)
-│   └── src/
-│       ├── config/          # env.js, db.js
-│       ├── controllers/     # healthController.js
-│       ├── middleware/      # errorHandler.js (notFound, errorHandler)
-│       ├── models/
-│       ├── routes/          # healthRoutes.js
-│       ├── services/
-│       ├── utils/
-│       ├── app.js
-│       └── server.js
-├── docs/
-│   └── CODE0_USAGE.md
-├── README.md
-└── .gitignore
-```
+- **Login (`/login`) & Register (`/register`)**: JWT authentication with session persistence via `/api/auth/me` and `ProtectedRoute` guarding all workspace routes.
+- **Dashboard (`/`)**: Live overview statistics (total projects, total tasks, completed, in-progress, overdue), recent projects with completion progress bars, tasks assigned to the logged-in user, and upcoming deadlines.
+- **Projects (`/projects`) & Project Details (`/projects/:id`)**: Search by name, pagination, create project modal, owner-only edit/delete with confirmation dialog, member list, and project task overview.
+- **My Tasks (`/tasks`)**: List view (responsive table with inline status updates) and 3-column Board view (`To Do`, `In Progress`, `Done`), filters (search, project, status, priority, assignee), create/edit/delete task modals, and a Task Details modal with comments.
+- **Settings (`/settings`)**: Logged-in user profile details and logout action.
 
-## Installation
+## Installation & Environment Setup
 
 ```bash
 # Frontend
@@ -66,9 +40,7 @@ cd ../server
 npm install
 ```
 
-## Environment Setup
-
-Copy `server/.env.example` to `server/.env` and fill in your values:
+Copy `server/.env.example` to `server/.env` and set your values:
 
 ```
 PORT=5000
@@ -77,47 +49,39 @@ JWT_SECRET=your_secret_key
 CLIENT_URL=http://localhost:5173
 ```
 
+Optional frontend environment variable in `client/.env`:
+```
+VITE_API_URL=http://localhost:5000/api
+```
+
 Never commit `.env` files — they are ignored by Git.
 
 ## Run Commands
 
-Frontend and backend run independently.
-
 ```bash
-# Terminal 1 — frontend (http://localhost:5173)
-cd client
+# Terminal 1 — backend (http://localhost:5000)
+cd server
 npm run dev
 
-# Terminal 2 — backend (http://localhost:5000)
-cd server
-npm run dev      # nodemon
-# or
-npm start        # node src/server.js
+# Terminal 2 — frontend (http://localhost:5173)
+cd client
+npm run dev
 
 # Backend tests
 cd server
 npm test
+
+# Frontend lint & production build
+cd client
+npm run lint
+npm run build
 ```
-
-## Health Endpoint
-
-`GET /api/health` returns the actual server status and the real MongoDB connection state (derived from `mongoose.connection.readyState`, with an admin `ping` when connected). The database status is never hardcoded.
-
-- Connected: HTTP 200 — `{ "success": true, "status": "ok", "server": "running", "database": "connected", "timestamp": "..." }`
-- Not configured / disconnected: HTTP 503 with `"database": "disconnected"`
-
-Unknown routes return a 404 JSON error via the centralized error handler.
-
-## Current Implementation Status
-
-Phase 1 (this foundation) includes:
-- Vite + React frontend with Tailwind CSS (v4 Vite integration), React Router layout (Sidebar/Header/MainContent), and placeholder pages: Login, Register, Dashboard, Projects, Tasks, Settings.
-- Reusable UI components: Button, FormInput, LoadingState, EmptyState, ErrorState.
-- Express backend (app.js/server.js split) with CORS, JSON middleware, centralized error handling, not-found middleware, and `GET /api/health` reporting real database state.
-- Automated backend tests (Node built-in test runner) covering the health endpoint, unknown routes, and centralized error handling: `cd server && npm test`.
-
-Not yet implemented (later phases): authentication, project CRUD, task CRUD, team members, comments.
 
 ## Documentation
 
-See `docs/CODE0_USAGE.md` for the CodeZero development experience log (recorded from actual CodeZero activity only).
+- [docs/API.md](docs/API.md) — Backend REST API endpoints, request/response formats, and authorization rules.
+- [docs/CODE0_USAGE.md](docs/CODE0_USAGE.md) — CodeZero development experience log from Phase 1.
+
+## Application Screenshots
+
+_Screenshots can be added here after running the client and server locally with a configured MongoDB Atlas database._

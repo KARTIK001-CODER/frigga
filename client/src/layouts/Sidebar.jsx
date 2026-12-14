@@ -1,15 +1,16 @@
-import { NavLink } from 'react-router-dom';
+import { NavLink, useNavigate } from 'react-router-dom';
 import {
   CheckSquare,
   FolderKanban,
   LayoutDashboard,
   ListTodo,
-  LogIn,
+  LogOut,
   Settings,
-  UserPlus,
   X,
 } from 'lucide-react';
 import { cn } from '../utils/cn.js';
+import { getInitials } from '../utils/format.js';
+import { useAuth } from '../hooks/useAuth.js';
 
 const navLinkClass = ({ isActive }) =>
   cn(
@@ -20,6 +21,15 @@ const navLinkClass = ({ isActive }) =>
   );
 
 function SidebarContent({ onNavigate }) {
+  const { user, logout } = useAuth();
+  const navigate = useNavigate();
+
+  const handleLogout = () => {
+    logout();
+    if (onNavigate) onNavigate();
+    navigate('/login');
+  };
+
   return (
     <div className='flex h-full flex-col'>
       <div className='flex h-14 items-center justify-between border-b border-[#E4E4E7] px-4'>
@@ -50,23 +60,34 @@ function SidebarContent({ onNavigate }) {
         </NavLink>
         <NavLink to='/tasks' className={navLinkClass} onClick={onNavigate}>
           <ListTodo className='h-4 w-4' />
-          <span>Tasks</span>
-        </NavLink>
-      </nav>
-
-      <div className='space-y-1 border-t border-[#E4E4E7] p-3'>
-        <NavLink to='/login' className={navLinkClass} onClick={onNavigate}>
-          <LogIn className='h-4 w-4' />
-          <span>Login</span>
-        </NavLink>
-        <NavLink to='/register' className={navLinkClass} onClick={onNavigate}>
-          <UserPlus className='h-4 w-4' />
-          <span>Register</span>
+          <span>My Tasks</span>
         </NavLink>
         <NavLink to='/settings' className={navLinkClass} onClick={onNavigate}>
           <Settings className='h-4 w-4' />
           <span>Settings</span>
         </NavLink>
+      </nav>
+
+      <div className='border-t border-[#E4E4E7] p-3'>
+        {user ? (
+          <div className='mb-2 flex items-center gap-2.5 rounded-md px-2 py-1.5'>
+            <div className='flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-200 text-xs font-semibold text-[#18181B]'>
+              {getInitials(user.name)}
+            </div>
+            <div className='min-w-0 flex-1'>
+              <p className='truncate text-sm font-medium text-[#18181B]'>{user.name}</p>
+              <p className='truncate text-xs text-[#71717A]'>{user.email}</p>
+            </div>
+          </div>
+        ) : null}
+        <button
+          type='button'
+          onClick={handleLogout}
+          className='flex w-full items-center gap-2.5 rounded-md px-3 py-2 text-sm font-medium text-[#71717A] transition-colors hover:bg-zinc-100 hover:text-[#18181B]'
+        >
+          <LogOut className='h-4 w-4' />
+          <span>Logout</span>
+        </button>
       </div>
     </div>
   );
@@ -75,12 +96,10 @@ function SidebarContent({ onNavigate }) {
 export default function Sidebar({ isOpen = false, onClose }) {
   return (
     <>
-      {/* Desktop sidebar */}
       <aside className='hidden w-60 shrink-0 border-r border-[#E4E4E7] bg-white md:block'>
         <SidebarContent />
       </aside>
 
-      {/* Mobile drawer */}
       {isOpen ? (
         <div className='fixed inset-0 z-40 flex md:hidden' role='dialog' aria-modal='true'>
           <div

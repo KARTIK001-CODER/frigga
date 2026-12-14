@@ -80,7 +80,7 @@ export async function createTask(req, res, next) {
 export async function getTasks(req, res, next) {
   try {
     const userId = getId(req.user);
-    const { project: projectId, status, priority, assignee } = req.query;
+    const { project: projectId, status, priority, assignee, search } = req.query;
     const page = Math.max(1, Number.parseInt(req.query.page, 10) || 1);
     const limit = Math.min(100, Math.max(1, Number.parseInt(req.query.limit, 10) || 20));
 
@@ -108,10 +108,15 @@ export async function getTasks(req, res, next) {
     if (status) filter.status = status;
     if (priority) filter.priority = priority;
     if (assignee) filter.assignee = assignee;
+    if (typeof search === 'string' && search.trim()) {
+      const escaped = search.trim().replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      filter.title = { $regex: escaped, $options: 'i' };
+    }
 
     const skip = (page - 1) * limit;
     const [tasks, total] = await Promise.all([
       Task.find(filter)
+        .populate('project', 'name')
         .populate('assignee', 'name email')
         .populate('createdBy', 'name email')
         .sort({ updatedAt: -1 })
@@ -146,6 +151,7 @@ export async function getTaskById(req, res, next) {
     }
 
     const task = await Task.findById(id)
+      .populate('project', 'name')
       .populate('assignee', 'name email')
       .populate('createdBy', 'name email');
 

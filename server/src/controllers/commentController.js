@@ -12,7 +12,8 @@ function getId(value) {
 
 export async function createComment(req, res, next) {
   try {
-    const { task: taskId, content } = req.body || {};
+    const taskId = req.params.taskId || req.body?.task;
+    const { content } = req.body || {};
     const userId = getId(req.user);
 
     if (!mongoose.isValidObjectId(taskId)) {
@@ -54,7 +55,7 @@ export async function createComment(req, res, next) {
 
 export async function getCommentsByTask(req, res, next) {
   try {
-    const { task: taskId } = req.query;
+    const taskId = req.params.taskId || req.query.task;
     const userId = getId(req.user);
 
     if (!mongoose.isValidObjectId(taskId)) {
