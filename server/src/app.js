@@ -1,6 +1,7 @@
 import express from 'express';
 import cors from 'cors';
 import healthRoutes from './routes/healthRoutes.js';
+import authRoutes from './routes/authRoutes.js';
 import { notFound, errorHandler } from './middleware/errorHandler.js';
 import { getEnv } from './config/env.js';
 
@@ -11,6 +12,7 @@ app.use(cors({ origin: clientUrl }));
 app.use(express.json());
 
 app.use('/api', healthRoutes);
+app.use('/api/auth', authRoutes);
 
 if (nodeEnv === 'test') {
   app.get('/api/__test_error__', (req, res, next) => {
